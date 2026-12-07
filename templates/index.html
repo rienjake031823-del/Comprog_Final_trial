@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#111827">
+    <title>Castillo | Student Profile</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  </head>
+  <body>
+    <main class="profile-card">
+      <div class="monogram" aria-hidden="true">RC</div>
+      <p class="eyebrow">STUDENT PROFILE</p>
+      <h1>{{ student_name }}</h1>
+      <p class="account-label">Account name</p>
+      <p class="account-name">{{ account_name }}</p>
+      <div class="accent-line" aria-hidden="true"></div>
+      <p class="tagline">Learning, building, and moving forward.</p>
+    </main>
+  </body>
+</html>
