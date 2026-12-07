@@ -31,7 +31,9 @@ deactivate () {
 }
 
 # unset irrelevant variables
-deactivate nondestructive
+deactivate nondestructive astillo Student ProfileA small Flask profile page for Riel Jake Castillo.## Run locally```powershellpy -m venv .venv.\.venv\Scripts\Activate.ps1pip install -r requirements.txtflask --app app run --debug```Open the local address printed by Flask in your browser. The profile displays:- Name: Riel Jake Castillo- Account name: TUPM-26-7929The section is not listed because its exact designation was not provided.
+Collapse file‎app.py‎Copy file name to clipboard
+
 
 # on Windows, a path can contain colons and backslashes and has to be converted:
 if [ "${OSTYPE:-}" = "cygwin" ] || [ "${OSTYPE:-}" = "msys" ] ; then
