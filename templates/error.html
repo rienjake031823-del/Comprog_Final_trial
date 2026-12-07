@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block title %}{{ heading }} · BIO-01{% endblock %}
+
+{% block content %}
+<section class="empty-state error-state">
+    <span class="empty-orbit" aria-hidden="true">!</span>
+    <p class="eyebrow">REQUEST COULD NOT BE COMPLETED</p>
+    <h1>{{ heading }}</h1>
+    <p>{{ message }}</p>
+    {% if current_user.is_authenticated %}
+        <a class="button button-secondary" href="{{ url_for('dashboard') }}">Return to workspace</a>
+    {% else %}
+        <a class="button button-secondary" href="{{ url_for('index') }}">Return to project</a>
+    {% endif %}
+</section>
+{% endblock %}

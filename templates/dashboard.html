@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}Workspace · BIO-01{% endblock %}
+
+{% block content %}
+<section class="workspace-heading">
+    <div><p class="eyebrow">YOUR PRIVATE WORKSPACE</p><h1>Research workspace</h1><p class="lead compact">Heart rate recovery after recorded activity · Topic BIO-01</p></div>
+    <span class="review-badge"><span></span> Instructor data check: pending</span>
+</section>
+
+<section class="workspace-grid">
+    <div class="panel upload-panel">
+        <div class="panel-heading"><div><p class="eyebrow">START AN ANALYSIS</p><h2>Upload observations</h2></div><span class="step-tag">01 / DATA</span></div>
+        <p>Only submit data you are permitted to use. Uploads are stored in this local app's private instance directory, not in the public static folder.</p>
+        <form method="post" action="{{ url_for('upload_dataset') }}" enctype="multipart/form-data" class="research-form">
+            {{ form.hidden_tag() }}
+            <div class="field"><label for="{{ form.title.id }}">{{ form.title.label.text }}</label>{{ form.title(placeholder="e.g. Approved recovery recordings") }}{% for error in form.title.errors %}<span class="field-error">{{ error }}</span>{% endfor %}</div>
+            <div class="field"><label for="{{ form.source_url.id }}">{{ form.source_url.label.text }}</label>{{ form.source_url(placeholder="https://dataset-provider.example/record") }}{% for error in form.source_url.errors %}<span class="field-error">{{ error }}</span>{% endfor %}<small>Enter the exact dataset record or provider documentation URL.</small></div>
+            <div class="field"><label for="{{ form.license_info.id }}">{{ form.license_info.label.text }}</label>{{ form.license_info(placeholder="License, access terms, and reuse conditions") }}{% for error in form.license_info.errors %}<span class="field-error">{{ error }}</span>{% endfor %}</div>
+            <div class="field"><label for="{{ form.activity_method.id }}">{{ form.activity_method.label.text }}</label>{{ form.activity_method(rows="3", placeholder="Describe who/what recorded the heart rate and how exercise and recovery start/end markers were defined.") }}{% for error in form.activity_method.errors %}<span class="field-error">{{ error }}</span>{% endfor %}</div>
+            <div class="field"><label for="{{ form.file.id }}">{{ form.file.label.text }}</label>{{ form.file(accept=".csv,text/csv") }}{% for error in form.file.errors %}<span class="field-error">{{ error }}</span>{% endfor %}<small>UTF-8 CSV · max 10 MB and 50,000 rows.</small></div>
+            <div class="schema-note"><strong>Required columns</strong><code>participant_id, session_id, time_seconds, heart_rate_bpm, activity_phase</code><span>Each session must include measured exercise and recovery rows, and recovery must start after exercise ends. Phase labels: exercise, recovery, rest. Heart rate must be 20–250 bpm.</span></div>
+            {{ form.submit(class_="button button-primary") }}
+        </form>
+        <p class="micro-note">The source, license, and activity-marker method are uploader-reported. Upload does not imply dataset suitability or instructor approval.</p>
+    </div>
+    <aside class="panel protocol-panel">
+        <p class="eyebrow">DATASET VERIFICATION · BEFORE CLAIMS</p>
+        <h2>Use coherent, measured recovery records.</h2>
+        <p>The CSV must pair measured heart rate with participant/session identity, elapsed time, and documented activity-to-recovery markers. ECG-only signals without an established heart-rate series and recovery events do not satisfy this analysis protocol.</p>
+        <a href="{{ url_for('static', filename='docs/PROJECT_PROPOSAL.md') }}" target="_blank" rel="noopener">Read the dataset proposal ↗</a>
+        <div class="protocol-divider"></div>
+        <p class="eyebrow">RESEARCHER</p><strong>Riel Jake Castillo</strong><span>TUPM-26-7929 · Computer Programming 1</span>
+        <div class="protocol-divider"></div>
+        <p class="eyebrow">PROPOSED UNIQUE FILTER</p><strong>First 60 seconds of recovery</strong><span>Compare the first recorded recovery heart rate with the nearest measured rate from 55–65 seconds after recovery begins. Verify the protocol and source with the instructor first.</span>
+    </aside>
+</section>
+
+<section class="dataset-list-section">
+    <div class="panel-heading"><div><p class="eyebrow">YOUR UPLOADS</p><h2>Available analyses</h2></div><span class="step-tag">{{ datasets|length }} DATASET{% if datasets|length != 1 %}S{% endif %}</span></div>
+    {% if datasets %}
+        <div class="dataset-list">
+            {% for dataset in datasets %}
+            {% set report = dataset.cleaning_report|from_json %}
+            <a class="dataset-row" href="{{ url_for('dataset_detail', dataset_id=dataset.id) }}">
+                <span class="dataset-icon">CSV</span><span class="dataset-name"><strong>{{ dataset.title }}</strong><small>{{ dataset.original_filename }} · Added {{ dataset.created_at.strftime("%Y-%m-%d %H:%M") }}</small></span><span class="dataset-count">{{ report.retained_rows }} cleaned rows</span><span class="arrow">→</span>
+            </a>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state"><span class="empty-orbit">∅</span><h3>No observations uploaded yet</h3><p>This starter contains no study dataset. Upload a cited, licensed CSV with documented recovery markers to generate summaries and plots. No example observations are pre-filled.</p></div>
+    {% endif %}
+</section>
+{% endblock %}

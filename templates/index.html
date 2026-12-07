@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}BIO-01 · Heart Rate Recovery{% endblock %}
+
+{% block content %}
+<section class="landing">
+    <div class="landing-copy">
+        <p class="eyebrow"><span class="status-dot"></span> BIOMEDICAL &amp; WEARABLE SYSTEMS · TOPIC BIO-01</p>
+        <h1>How does heart rate change in the first minute of <em>recovery?</em></h1>
+        <p class="lead">A reproducible workspace for exploring measured heart-rate recordings with documented exercise and recovery markers. Compare each session's recovery-start rate with an observation near 60 seconds.</p>
+        <div class="actions">
+            {% if current_user.is_authenticated %}
+                <a class="button button-primary" href="{{ url_for('dashboard') }}" data-transition>Open research workspace <span aria-hidden="true">→</span></a>
+            {% else %}
+                <a class="button button-primary" href="{{ url_for('register') }}" data-transition>Create a research account <span aria-hidden="true">→</span></a>
+                <a class="button button-secondary" href="{{ url_for('login') }}" data-transition>Sign in</a>
+            {% endif %}
+        </div>
+        <p class="privacy-note">Private by account. Uploaded observations and generated outputs are never served publicly. No study data are bundled.</p>
+    </div>
+    <div class="landing-art" aria-hidden="true">
+        <div class="art-sun"></div><div class="art-horizon"></div>
+        <div class="air-layer layer-top"><span>recorded exercise</span></div>
+        <div class="air-layer layer-cap"><span>activity ends</span></div>
+        <div class="air-layer layer-bottom"><span>measured recovery</span></div>
+        <div class="co-particle particle-one">♥</div><div class="co-particle particle-two">♥</div><div class="co-particle particle-three">♥</div>
+        <div class="art-caption">Illustrative project artwork · not measured data</div>
+    </div>
+</section>
+
+<section class="project-strip" aria-label="Project details">
+    <div><span class="strip-label">RESEARCHER</span><strong>Riel Jake Castillo</strong></div>
+    <div><span class="strip-label">STUDENT NUMBER</span><strong>TUPM-26-7929</strong></div>
+    <div><span class="strip-label">TOPIC ID</span><strong>BIO-01 · Heart Rate Recovery</strong></div>
+</section>
+
+<section class="principles">
+    <article><span class="principle-number">01</span><h2>Bring measured recordings</h2><p>Upload heart rate in bpm with participant/session IDs, elapsed seconds, and documented exercise and recovery phase labels.</p></article>
+    <article><span class="principle-number">02</span><h2>Keep it reproducible</h2><p>Invalid values and duplicate participant/session/time records are reported and excluded. No missing heart-rate values are imputed.</p></article>
+    <article><span class="principle-number">03</span><h2>Separate signal from claim</h2><p>Descriptive recovery changes are not a diagnosis or health recommendation. Dataset suitability and the proposed filter still need instructor verification.</p></article>
+</section>
+{% endblock %}

@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block title %}{{ dataset.title }} · BIO-01 Analysis{% endblock %}
+
+{% block content %}
+<div class="breadcrumb"><a href="{{ url_for('dashboard') }}" data-transition>← Workspace</a><span>/</span><span>{{ dataset.title }}</span></div>
+<section class="workspace-heading dataset-title-row">
+    <div><p class="eyebrow">HEART RATE RECOVERY ANALYSIS · BIO-01</p><h1>{{ dataset.title }}</h1><p class="lead compact">Source: <a href="{{ dataset.source_url }}" target="_blank" rel="noopener">{{ dataset.source_url }}</a> · Reported terms: {{ dataset.license_info }}</p></div>
+    <a class="button button-secondary" href="{{ url_for('download_cleaned', dataset_id=dataset.id, participant=selected_participant) }}">Download cleaned subset</a>
+</section>
+<div class="notice notice-caution"><strong>Verification pending.</strong> The dataset source, license, measurement provenance, activity markers, suitability, and proposed filter require instructor review. Metadata above was entered by the uploader and has not been independently approved. No study dataset or empirical finding is included with this app.</div>
+
+<section class="panel cleaning-panel">
+    <div class="panel-heading"><div><p class="eyebrow">REPRODUCIBLE CLEANING</p><h2>Quality and retention</h2></div><span class="step-tag">NO IMPUTATION</span></div>
+    <div class="quality-grid">
+        <div><strong>{{ report.input_rows }}</strong><span>rows received</span></div>
+        <div><strong>{{ report.retained_rows }}</strong><span>valid unique rows</span></div>
+        <div><strong>{{ report.invalid_rows }}</strong><span>invalid required fields</span></div>
+        <div><strong>{{ report.duplicate_rows }}</strong><span>duplicate session-times</span></div>
+    </div>
+    <p class="micro-note">Rows need participant and session IDs, non-negative elapsed seconds, finite heart rate from 20–250 bpm, and a recognized activity phase. Each session must contain both exercise and recovery records. Duplicate participant/session/time keys keep the first row; missing data are not imputed.</p>
+    <details class="quality-details"><summary>Uploaded columns and session counts</summary><p>{{ report.columns|join(", ") }}</p><p>{{ report.participant_count }} participants · {{ report.session_count }} sessions</p></details>
+</section>
+
+<section class="panel filter-panel">
+    <div class="panel-heading"><div><p class="eyebrow">DOCUMENTED UNIQUE FILTER</p><h2>Choose participant subset</h2></div><span class="step-tag">FIRST 60 S OF RECOVERY</span></div>
+    <form method="get" class="filter-form">
+        <label for="participant">Participant</label>
+        <select id="participant" name="participant"><option value="">All participants</option>{% for option in participants %}<option value="{{ option }}" {% if option == selected_participant %}selected{% endif %}>{{ option }}</option>{% endfor %}</select>
+        <button class="button button-primary" type="submit">Apply filter</button>
+        <a class="button button-secondary" href="{{ url_for('dataset_detail', dataset_id=dataset.id) }}">Reset</a>
+    </form>
+    <p class="micro-note">Recovery starts at the first row marked recovery in each session. HR at 60 seconds is the closest recorded value in the 55–65 second interval. Sessions without a sample in that window are counted but excluded from the HRR60 summary. Confirm this definition with the instructor before the final analysis.</p>
+</section>
+
+{% if summary %}
+<section class="metrics-grid" aria-label="Heart-rate recovery summary statistics">
+    <article class="metric-card metric-primary"><span>Eligible HRR60 sessions</span><strong>{{ summary.hrr60_eligible_sessions }}</strong><small>of {{ summary.session_count }} sessions</small></article>
+    <article class="metric-card"><span>Mean HRR60</span><strong>{% if summary.mean_hrr60_bpm is not none %}{{ summary.mean_hrr60_bpm }}{% else %}—{% endif %}</strong><small>bpm · start HR − HR near 60 s</small></article>
+    <article class="metric-card"><span>Median HRR60</span><strong>{% if summary.median_hrr60_bpm is not none %}{{ summary.median_hrr60_bpm }}{% else %}—{% endif %}</strong><small>bpm · descriptive</small></article>
+    <article class="metric-card"><span>Participants / sessions</span><strong>{{ summary.participant_count }} / {{ summary.session_count }}</strong><small>{{ summary.observation_count }} selected observations</small></article>
+</section>
+<p class="micro-note">HRR60 is a descriptive within-session difference, not a medical assessment or causal estimate. These calculations are unverified until the dataset and protocol are approved.</p>
+
+<section class="plots-section">
+    <div class="section-title"><div><p class="eyebrow">GENERATED FROM THIS FILTER</p><h2>Measured heart rate</h2></div><span class="step-tag">THREE STATIC PLOTS · UPLOADED VALUES</span></div>
+    <div class="plot-grid">
+        <figure class="plot-card plot-wide"><img src="{{ url_for('dataset_plot', dataset_id=dataset.id, chart_name='recovery', participant=selected_participant) }}" alt="Measured heart-rate traces during each selected recovery session"><figcaption>Recovery traces · measured bpm during first 60 seconds</figcaption></figure>
+        <figure class="plot-card"><img src="{{ url_for('dataset_plot', dataset_id=dataset.id, chart_name='hrr60', participant=selected_participant) }}" alt="Distribution of observed recovery-start minus near-60-second heart-rate differences"><figcaption>Observed HRR60 distribution · bpm</figcaption></figure>
+        <figure class="plot-card"><img src="{{ url_for('dataset_plot', dataset_id=dataset.id, chart_name='phase', participant=selected_participant) }}" alt="Mean measured heart rate during exercise and early recovery"><figcaption>Mean heart rate · exercise vs first 60 s of recovery</figcaption></figure>
+    </div>
+</section>
+
+<section class="panel summary-panel">
+    <div class="panel-heading"><div><p class="eyebrow">SUMMARY INTERPRETATION</p><h2>Descriptive heart-rate summaries</h2></div><span class="step-tag">NOT A HEALTH CLAIM</span></div>
+    {% if summary.phase_summary %}
+    <div class="quality-grid">
+        {% for phase, values in summary.phase_summary.items() %}
+        <div><strong>{{ values.mean }} bpm</strong><span>{{ phase|title }} mean · n={{ values.count }}{% if phase == "recovery" %} within first 60 s{% endif %}</span></div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p>No eligible observations are available for the selected subset.</p>
+    {% endif %}
+    <p class="micro-note">Values describe the uploaded subset only. They are not diagnostic thresholds, personalized advice, or evidence that a specific intervention caused a change. Consider sampling rate, sensor accuracy, activity protocol, missingness, and participant comparability when interpreting approved data.</p>
+    <p><strong>Uploader-reported activity/recovery marker method:</strong> {{ dataset.activity_method }}</p>
+</section>
+{% else %}
+<div class="empty-state"><span class="empty-orbit">∅</span><h2>No rows match this participant</h2><p>Choose another participant. No chart or summary is generated for an empty subset.</p><a class="button button-secondary" href="{{ url_for('dataset_detail', dataset_id=dataset.id) }}">Show all participants</a></div>
+{% endif %}
+
+<section class="animation-section">
+    <div class="section-title"><div><p class="eyebrow">INTERACTIVE DATA PLAYBACK</p><h2>Explore the recorded recovery</h2></div><span class="step-tag">UPLOADED MEASUREMENTS · NOT SYNTHETIC</span></div>
+    <p class="micro-note">Both animations use only the selected upload's measured values. They are unavailable as research outputs until the dataset and marker protocol are verified. No values are simulated or filled in.</p>
+    <div class="animation-grid">
+        <article class="animation-card">
+            <div><span class="principle-number">A</span><h3>Recovery trace playback</h3></div>
+            <p>Reveal each session's measured bpm values in order from recovery onset through 60 seconds.</p>
+            <canvas class="concept-canvas" data-animation="recovery" width="600" height="250" role="img" aria-label="Animated playback of uploaded measured heart-rate recovery observations"></canvas>
+            <output class="animation-readout" data-readout="recovery" aria-live="polite"></output>
+            <div class="animation-controls"><button class="button button-primary" data-action="play" data-target="recovery">Play</button><button class="button button-secondary" data-action="pause" data-target="recovery">Pause</button><button class="button button-secondary" data-action="reset" data-target="recovery">Reset</button><label>Speed <input data-control="speed" data-target="recovery" type="range" min="0.5" max="2" step="0.5" value="1"></label></div>
+        </article>
+        <article class="animation-card">
+            <div><span class="principle-number">B</span><h3>Session HRR60 reveal</h3></div>
+            <p>Reveal each eligible session's measured recovery-start minus near-60-second bpm difference.</p>
+            <canvas class="concept-canvas" data-animation="hrr60" width="600" height="250" role="img" aria-label="Animated reveal of uploaded session heart-rate recovery differences"></canvas>
+            <output class="animation-readout" data-readout="hrr60" aria-live="polite"></output>
+            <div class="animation-controls"><button class="button button-primary" data-action="play" data-target="hrr60">Play</button><button class="button button-secondary" data-action="pause" data-target="hrr60">Pause</button><button class="button button-secondary" data-action="reset" data-target="hrr60">Reset</button><label>Speed <input data-control="speed" data-target="hrr60" type="range" min="0.5" max="2" step="0.5" value="1"></label></div>
+        </article>
+    </div>
+    <script type="application/json" id="recovery-animation-data">{{ recovery_data|tojson }}</script>
+</section>
+
+<section class="source-method">
+    <p><strong>Dataset source URL:</strong> <a href="{{ dataset.source_url }}" target="_blank" rel="noopener">{{ dataset.source_url }}</a></p>
+    <p><strong>Reported license/terms:</strong> {{ dataset.license_info }}</p>
+    <p>Download the cleaned selected observations to preserve the exact uploaded measurements used for these summaries.</p>
+</section>
+{% endblock %}
